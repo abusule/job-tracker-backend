@@ -1,0 +1,35 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const app = express();
+
+app.use(express.json());
+
+// Basic Application Model
+const Application = mongoose.model('Application', {
+  userId: String,
+  companyName: String,
+  jobTitle: String,
+  status: { type: String, enum: ['Applied', 'Interview', 'Offer', 'Rejected'], default: 'Applied' },
+  notes: String,
+  resumeUrl: String,
+  dateApplied: { type: Date, default: Date.now }
+});
+
+// POST: Add a new application
+app.post('/api/applications', async (req, res) => {
+  try {
+    const newApp = new Application(req.body);
+    await newApp.save();
+    res.status(201).json(newApp);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// GET: Fetch applications
+app.get('/api/applications', async (req, res) => {
+  const apps = await Application.find(); // In production, filter by logged-in userId
+  res.json(apps);
+});
+
+app.listen(5000, () => console.log('Server running on port 5000'));
